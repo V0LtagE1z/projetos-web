@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="home">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Plataforma gamificada com dois quizzes: Linux e Windows, cada um com três níveis, troféus, modo Hardcore e identidade visual propia.">
+<meta name="theme-color" content="#12071f">
+<title>Quiz Computacional</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600;700&family=Nunito:wght@400;600;700;900&display=swap">
+<style>
+/* Hallmark · stamp: quiz-computacional · shape: hub + quiz app (app scope) · genre: playful · themes: by request (violeta hub, Claude-warm Linux, Frutiger Aero Windows) · faces: Space Grotesk / Inter / Nunito · pomp: tokens em tudo; transform e opacity apenas */
+/* critique: tokens por tema em html[data-theme]; crossfade de fundo por snapshot inline; troféus derivados do estado, nada inventado; F24 resolvido por sombra + anel gloss; arquivo único é requisito da spec (scaffold inline) */
+
+:root{
+  --maxw: 860px;
+  --gut: clamp(.9rem, 4vw, 2rem);
+  --rad: 16px;
+  --rad-s: 10px;
+  --fs-h1: clamp(1.7rem, 4.5vw, 2.5rem);
+  --fs-q: clamp(1.08rem, 2.6vw, 1.4rem);
+  --fs-t: 1rem;
+  --fs-m: .92rem;
+  --fs-s: .8rem;
+  --dur: .35s;
+  --ok: #1f7a45;
+  --ok-ink: #f2fff9;
+  --hard: #9d1b1b;
+  --hard-ink: #ffe9e6;
+}
+html[data-theme="home"]{
+  --font: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --bg0: #12071f; --bg1: #1e1033;
+  --glow-a: radial-gradient(640px 420px at 12% 8%, rgba(139,92,246,.34), transparent 70%);
+  --glow-b: radial-gradient(560px 380px at 88% 90%, rgba(217,70,239,.2), transparent 70%);
+  --sheen: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,0) 40%);
+  --ink: #f0eaff; --ink2: #b4a4d8;
+  --card: rgba(255,255,255,.055); --card-hi: rgba(255,255,255,.12);
+  --line: rgba(255,255,255,.16);
+  --acc: #a78bfa; --acc2: #d946ef; --acc-ink: #170b28;
+  --prt: rgba(196,160,255,.5); --prt-s: 3px;
+  --shadow: 0 14px 44px rgba(8,3,18,.5);
+  --shadow-press: 0 4px 14px rgba(8,3,18,.4);
+  --gloss: inset 0 1px 0 rgba(255,255,255,.09);
+}
+html[data-theme="linux"]{
+  --font: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --bg0: #faf9f5; --bg1: #f1eee6;
+  --glow-a: radial-gradient(560px 400px at 14% 10%, rgba(201,100,66,.1), transparent 70%);
+  --glow-b: radial-gradient(520px 380px at 86% 88%, rgba(146,120,80,.09), transparent 70%);
+  --sheen: linear-gradient(180deg, rgba(255,255,255,.3), rgba(255,255,255,0) 40%);
+  --ink: #292520; --ink2: #6f675a;
+  --card: #ffffff; --card-hi: #fbf7f0;
+  --line: #e6e1d4;
+  --acc: #a94e33; --acc2: #8a5a3a; --acc-ink: #fff6ec;
+  --hard: #9b2b1f; --hard-ink: #fff5f0;
+  --prt: rgba(201,100,66,.25); --prt-s: 2.5px;
+  --shadow: 0 10px 34px rgba(70,55,35,.1);
+  --shadow-press: 0 3px 10px rgba(70,55,35,.1);
+  --gloss: inset 0 1px 0 rgba(255,255,255,.9);
+}
+html[data-theme="windows"]{
+  --font: 'Nunito', ui-rounded, system-ui, sans-serif;
+  --bg0: #bfe9ff; --bg1: #cdf6e6;
+  --glow-a: linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,0) 46%);
+  --glow-b: radial-gradient(640px 420px at 20% 96%, rgba(64,196,140,.28), transparent 70%);
+  --sheen: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0) 42%);
+  --ink: #0a4a5f; --ink2: #357587;
+  --card: rgba(255,255,255,.58); --card-hi: rgba(255,255,255,.8);
+  --line: rgba(255,255,255,.85);
+  --acc: #0b7a52; --acc2: #2196e0; --acc-ink: #f2fff9;
+  --hard: rgba(190,60,50,.94); --hard-ink: #ffece8;
+  --prt: rgba(255,255,255,.75); --prt-s: 26px;
+  --bub: linear-gradient(160deg, rgba(255,255,255,.8), rgba(255,255,255,.1));
+  --bub-hi: rgba(255,255,255,.9);
+  --bub-sh: rgba(60,150,180,.25);
+  --shadow: 0 14px 44px rgba(40,110,140,.22);
+  --shadow-press: 0 4px 14px rgba(40,110,140,.18);
+  --gloss: inset 0 1px 0 rgba(255,255,255,.9), inset 0 0 0 1px rgba(255,255,255,.35);
+}
+
+*{ box-sizing: border-box; }
+html{ overflow-x: clip; }
+body{
+  overflow-x: clip;
+  margin: 0;
+  min-height: 100svh;
+  font-family: var(--font);
+  font-size: var(--fs-t);
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--bg1);
+  -webkit-font-smoothing: antialiased;
+}
+h1,h2,h3{ line-height:1.2; margin: 0 0 .4em; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+h1{ font-size: var(--fs-h1); font-weight: 700; }
+p{ margin: 0 0 .8em; color: var(--ink2); overflow-wrap: break-word; }
+
+/* fundo em crossfade */
+#bgroot{ position: fixed; inset: 0; z-index: -1; }
+.bg{
+  position: absolute; inset: 0;
+  opacity: 0;
+  transition: opacity .7s ease;
+  background-color: var(--bg0);
+  background-image: var(--glow-a), var(--glow-b), var(--sheen);
+}
+.bg.on{ opacity: 1; }
+.bg .prt{
+  position: absolute;
+  width: var(--prt-s); height: var(--prt-s);
+  border-radius: 50%;
+  background-color: var(--prt);
+  animation: drift 14s ease-in-out infinite;
+}
+.bg .prt:nth-of-type(2n){ animation-duration: 19s; animation-direction: reverse; }
+.bg .prt:nth-of-type(3n){ animation-duration: 24s; }
+.bg[data-th="windows"] .prt{
+  width: 26px; height: 26px;
+  background-image: var(--bub);
+  box-shadow: inset 0 1px 1px var(--bub-hi), 0 4px 14px var(--bub-sh);
+  animation: bubbleUp 17s linear infinite;
+}
+.bg[data-th="windows"] .prt:nth-of-type(2n), .bg[data-th="windows"] .prt:nth-of-type(3n){ animation-duration: 21s; animation-direction: normal; }
+@keyframes drift{
+  0%{ transform: translate3d(0,0,0); opacity: .7; }
+  50%{ transform: translate3d(2.5rem,-3rem,0) scale(1.15); opacity: 1; }
+  100%{ transform: translate3d(0,0,0); opacity: .7; }
+}
+@keyframes bubbleUp{
+  0%{ transform: translate3d(0, 28svh, 0) scale(.8); opacity: .2; }
+  22%{ opacity: .85; }
+  80%{ opacity: .5; }
+  100%{ transform: translate3d(3vw, -110svh, 0) scale(1.06); opacity: 0; }
+}
+
+/* telas */
+main{
+  width: min(var(--maxw), calc(100% - var(--gut) * 2));
+  margin-inline: auto;
+  padding-top: max(env(safe-area-inset-top), clamp(1rem, 4svh, 2.5rem));
+  padding-bottom: max(env(safe-area-inset-bottom), 2.5rem);
+}
+.screen{ animation: rise var(--dur) ease both; }
+.screen.bye{ transition: opacity .18s ease; opacity: 0; }
+@keyframes rise{ from{ opacity: 0; transform: translate3d(0,.6rem,0); } to{ opacity: 1; transform: none; } }
+
+.top{ display: flex; align-items: center; gap: .6rem; margin-bottom: 1rem; }
+.top h1{ margin: 0; font-size: clamp(1.15rem, 3vw, 1.45rem); }
+.foot{ margin-top: 2.4rem; font-size: var(--fs-s); color: var(--ink2); }
+.hub-head{ margin-bottom: clamp(1.2rem, 3svh, 2rem); }
+.hub-head p{ font-size: var(--fs-t); max-width: 34rem; }
+.grad{ color: var(--acc); }
+
+.card{
+  background: var(--card);
+  border-radius: var(--rad);
+  padding: 1.05rem 1.15rem;
+  box-shadow: var(--shadow), var(--gloss);
+  margin-bottom: .9rem;
+}
+html[data-theme="windows"] .card{ backdrop-filter: blur(14px) saturate(1.25); }
+.card h2, .card h3{ font-size: 1.12rem; overflow-wrap: break-word; }
+
+.chips{ display: flex; flex-wrap: wrap; gap: .3rem .8rem; font-size: var(--fs-s); color: var(--ink2); margin: .5rem 0 .9rem; }
+.chips b{ color: var(--ink); font-weight: 600; }
+.quote{ margin: .15rem 0 .55rem; color: var(--ink2); font-size: var(--fs-m); font-style: italic; }
+
+/* botões */
+.btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+  font: inherit; font-weight: 600; font-size: var(--fs-m);
+  color: var(--acc-ink); background: var(--acc);
+  border: 0; border-radius: 999px;
+  padding: .72rem 1.35rem;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform .12s ease, box-shadow .12s ease, opacity .15s ease;
+}
+.btn:hover{ transform: translateY(-1px); }
+.btn:active{ transform: translateY(1px) scale(.98); box-shadow: var(--shadow-press); }
+.btn[disabled]{ opacity: .45; cursor: default; box-shadow: none; transform: none; }
+.btn.ghost{
+  background: transparent; color: var(--acc);
+  box-shadow: inset 0 0 0 1.5px var(--acc);
+}
+.btn.hard{ background: var(--hard); color: var(--hard-ink); }
+.btn.big{ font-size: 1.02rem; padding: .85rem 1.6rem; }
+.btn.mini{ font-size: var(--fs-s); padding: .5rem 1rem; }
+.btn:focus-visible, .opt:focus-visible, .iconbtn:focus-visible{
+  outline: 2px solid var(--acc); outline-offset: 2px;
+}
+.iconbtn{
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.4rem; height: 2.4rem; flex: none;
+  font: inherit; color: var(--ink2); background: none;
+  border: 0; border-radius: 999px; cursor: pointer;
+  transition: transform .12s ease;
+}
+.iconbtn:hover{ transform: translateY(-1px); }
+.iconbtn:active{ transform: scale(.94); }
+.ic{ width: 1.1rem; height: 1.1rem; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+/* medidor */
+.meter{ display: grid; gap: .45rem; margin-bottom: .9rem; }
+.meter .meta{ display: flex; justify-content: space-between; gap: .6rem; font-size: var(--fs-s); color: var(--ink2); }
+.track{ height: 8px; border-radius: 999px; background: var(--line); overflow: clip; }
+.fill{
+  height: 100%; border-radius: inherit;
+  background: linear-gradient(90deg, var(--acc), var(--acc2));
+  transform: scaleX(0); transform-origin: left;
+  transition: transform .45s cubic-bezier(.2,.8,.2,1);
+}
+
+/* quiz */
+.qt{ font-size: var(--fs-q); font-weight: 700; margin: 0 0 1rem; overflow-wrap: break-word; }
+.opts{ list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .55rem; }
+.opt{
+  display: flex; align-items: flex-start; gap: .7rem; width: 100%;
+  font: inherit; font-size: var(--fs-m); text-align: left; color: var(--ink);
+  background: var(--card-hi); border: 1.5px solid var(--line); border-radius: var(--rad-s);
+  padding: .72rem .85rem; cursor: pointer;
+  transition: transform .12s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.opt:hover{ border-color: var(--acc); transform: translateY(-1px); }
+.opt:active{ transform: scale(.99); }
+.opt .kbd{
+  flex: none; width: 1.5rem; height: 1.5rem; margin-top: .05rem;
+  display: grid; place-items: center;
+  border-radius: 8px; border: 1px solid var(--line);
+  font-size: .78em; font-weight: 700; color: var(--ink2);
+}
+.opt.sel{ border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
+.opt.sel .kbd{ background: var(--acc); color: var(--acc-ink); border-color: var(--acc); }
+.opt.right{ border-color: var(--ok); box-shadow: inset 0 0 0 1.5px var(--ok); }
+.opt.right .kbd{ background: var(--ok); color: var(--ok-ink); border-color: var(--ok); }
+.opt.wrong{ border-color: var(--hard); box-shadow: inset 0 0 0 1.5px var(--hard); opacity: .8; }
+.opt[disabled]{ cursor: default; }
+.opt[disabled]:hover, .opt[disabled]:active{ transform: none; }
+.warn{
+  position: relative;
+  font-size: var(--fs-s); color: var(--ink2);
+  padding: .2rem 0 .2rem 1rem;
+  margin: 0 0 .9rem; min-height: 1.2em;
+}
+.warn::before{
+  content: "";
+  position: absolute; left: 0; top: .38em;
+  width: .5rem; height: .5rem; border-radius: 2px;
+  background: var(--acc);
+}
+.warn:empty{ display: none; }
+.fb{ min-height: 1.5em; font-size: var(--fs-m); margin: 0 0 .9rem; overflow-wrap: break-word; }
+.fb.ok{ color: var(--ok); font-weight: 700; }
+.fb.bad{ color: var(--hard); font-weight: 700; }
+.hint{ font-size: var(--fs-m); color: var(--ink2); margin: 0 0 .9rem; }
+.qrow{ display: flex; flex-wrap: wrap; gap: .6rem; }
+.qrow .sp{ flex: 1; }
+
+/* troféus */
+.bigscore{ font-size: clamp(2.1rem, 7vw, 3.4rem); font-weight: 700; color: var(--acc); line-height: 1.1; margin: .2rem 0 .4rem; }
+.tcard{
+  display: flex; gap: .9rem; align-items: center;
+  background: var(--card);
+  border-radius: var(--rad); padding: .9rem 1rem; margin-bottom: .7rem;
+  box-shadow: var(--shadow), var(--gloss);
+  min-width: 0;
+}
+.tcard .cup{ flex: none; width: 2.4rem; height: 2.4rem; color: var(--acc); }
+.tcard h3{ margin: 0; font-size: var(--fs-m); overflow-wrap: break-word; }
+.tcard p{ margin: 0; font-size: var(--fs-s); }
+.tcard.got .cup{ animation: pop .6s cubic-bezier(.2,1.4,.4,1) both; }
+.tcard.locked{ opacity: .55; filter: saturate(.25); }
+.tcard.locked .cup{ color: var(--ink2); }
+.lockmark{ flex: none; width: 1.1rem; height: 1.1rem; color: var(--ink2); }
+@keyframes pop{ from{ transform: scale(.4) rotate(-12deg); opacity: 0; } to{ transform: none; opacity: 1; } }
+.sec-h{ font-size: var(--fs-t); color: var(--ink2); margin: 1.7rem 0 .7rem; font-weight: 600; }
+.tgrid{ display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); }
+
+.giant{
+  margin: 2.6rem 0 0; text-align: center;
+  border-radius: var(--rad);
+  padding: clamp(1.4rem, 4svh, 2.6rem) 1.2rem;
+  background: var(--card); box-shadow: var(--shadow), var(--gloss);
+  opacity: .3; transform: translateY(1.2rem) scale(.97);
+  transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1);
+  min-width: 0;
+}
+.giant.lit{ opacity: 1; transform: none; }
+.giant .cup{ width: clamp(4.2rem, 10vw, 6.2rem); height: auto; color: var(--acc2); }
+.giant h2{ font-size: var(--fs-q); margin: .6rem 0 .2rem; }
+.giant p{ max-width: 26rem; margin-inline: auto; }
+html[data-theme="windows"] .giant{ backdrop-filter: blur(14px) saturate(1.25); }
+
+/* portão de tela cheia (desktop) */
+.gate{ position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 1rem; background: var(--bg0); }
+.gate .box{ width: min(24rem, 100%); text-align: center; }
+
+@media (prefers-reduced-motion: reduce){
+  .bg{ transition: none; }
+  .bg .prt{ animation: none; opacity: .5; }
+  .screen, .tcard.got .cup, .giant{ animation: none !important; transition: none; }
+  .screen.bye{ transition: none; }
+  .fill, .btn, .opt, .iconbtn{ transition: none; }
+}
+html.low .bg .prt:nth-of-type(2n), html.low .bg .prt:nth-of-type(3n){ display: none; }
+html.low .card, html.low .giant{ backdrop-filter: none; }
+</style>
+</head>
+<body>
+<noscript><p style="max-width:40rem;margin:2rem auto;font-family:system-ui,sans-serif">O Quiz Computacional é um app do navegador e precisa de JavaScript ativado.</p></noscript>
+<svg aria-hidden="true" style="display:none">
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M8 21h8m-4-4v4m-6-17h12v6a6 6 0 0 1-12 0V4Z"/><path d="M6 8H4a2 2 0 0 0 0 4h2m10-4h2a2 2 0 0 1 0 4h-2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m6-7-7 7 7 7"/></symbol>
+</svg>
+<div id="bgroot" aria-hidden="true"></div>
+<main id="app"></main>
+<script>
+"use strict";
+const $=(s,el)=> (el||document).querySelector(s);
+const app=$("#app");
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait=ms=> new Promise(r=> setTimeout(r, RM?0:ms));
+const esc=s=> s.replace(/[&<>"]/g, c=> ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+const PASS=7, LVLN=10, HCN=30;
+const isDesk= matchMedia("(hover: hover) and (pointer: fine)").matches && !("ontouchstart" in window);
+
+/* ---------- dados ---------- */
+const Q=(t,o,a,h)=> ({t,o,a,h});
+const DATA={
+ linux:{
+  name:"Quiz Linux", quote:"Explore o sistema do kernel ao shell.",
+  levels:[
+   {name:"Linux Iniciante", qs:[
+    Q("O que é o kernel do Linux?",["O programa que desenha a área de trabalho","O núcleo do sistema: gerencia hardware, memória e processos","O gerenciador de pacotes da distribuição","O navegador padrão do sistema"],1,"É a camada do sistema que fala diretamente com o hardware."),
+    Q("Para que serve o comando pwd?",["Mostra o caminho do diretório atual","Lista os arquivos do diretório em detalhes","Apaga o diretório atual","Vai para o diretório /home"],0,"Print Working Directory: imprime onde você está."),
+    Q("Qual comando lista os arquivos de um diretório?",["cd","pwd","ls","cat"],2,"Duas letras, de list."),
+    Q("O que é o shell?",["Um interpretador que executa os comandos digitados","O ambiente gráfico do sistema","Um antivírus do kernel","Um app de análise de dados"],0,"É quem traduz o que você digita para o sistema."),
+    Q("O usuário administrador do Linux se chama:",["admin","root","sudo","superuser"],1,"Quatro letras; significa raiz."),
+    Q("O que faz o comando cat arquivo.txt?",["Renomeia o arquivo","Mostra o conteúdo do arquivo no terminal","Compacta o arquivo","Envia o arquivo por email"],1,"De concatenate: joga o conteúdo na saída padrão."),
+    Q("Qual gerenciador de pacotes é usado no Debian e no Ubuntu?",["pacman","dnf","apt","zypper"],2,"Três letras; aparece em quase todo tutorial de Ubuntu."),
+    Q("O comando cd .. faz o quê?",["Entra na pasta mais funda","Volta um nível, para a pasta acima","Reinicia o terminal","Lista o conteúdo da pasta"],1,"Os dois pontos representam o diretório-pai."),
+    Q("Qual comando altera permissões de um arquivo?",["chown","chmod","passwd","mv"],1,"Change mode. Chown muda o dono, não as permissões."),
+    Q("Qual é o shell padrão mais comum nas distribuições Linux?",["php","cmd","bash","tsh"],2,"Bourne Again SHell.")
+   ]},
+   {name:"Linux Intermediário", qs:[
+    Q("A permissão numérica 755 corresponde a:",["rwxr-xr-x","rwxrwxrwx","r-xr-x--","rw-r--r--"],0,"7=4+2+1 (r,w,x); 5=4+1 (r,x)."),
+    Q("O pipe (|) conecta:",["A saída padrão de um comando à entrada padrão do próximo","Dois discos em um RAID","O terminal à internet","O usuário root a outro usuário"],0,"Encadeia comandos: cmd1 | cmd2."),
+    Q("Para que serve o grep?",["Buscar linhas que correspondem a um padrão","Compactar arquivos","Criar usuários","Formatar discos"],0,"Globally search a regular expression and print."),
+    Q("O que contém a variável PATH?",["A lista de diretórios onde o shell procura executáveis","O caminho da pasta do root","A senha do usuário","O nome da distribuição"],0,"Por isso ls funciona sem digitar /usr/bin/ls."),
+    Q("Qual comando controla serviços em sistemas com systemd?",["service-api","systemctl","sysinfo","jobctl"],1,"systemctl start, stop ou status <serviço>."),
+    Q("O comando ln -s cria:",["Um link simbólico (atalho) para outro arquivo","Uma cópia física do arquivo","Um backup compactado","Uma nova partição"],0,"O s é de symbolic."),
+    Q("O comando top mostra:",["Processos e uso de recursos em tempo real","A primeira tela de um arquivo","O histórico de comandos","A versão do kernel"],0,"As linhas se reordenam ao vivo."),
+    Q("O que faz o sudo?",["Executa um comando com privilégios de outro usuário, normalmente root","Suspende o computador","Altera o tema do terminal","Cria um superusuário novo"],0,"SuperUser DO."),
+    Q("Como consultar o manual de um comando no terminal?",["manual ls","help --manual","man ls","doc ls"],2,"Três letras; em seguida o nome do comando."),
+    Q("A variável HOME normalmente guarda:",["O caminho do diretório pessoal do usuário","A versão do kernel","O nome do disco rígido","O endereço IP da máquina"],0,"/home/nome-do-usuario, ou /root quando o usuário é root.")
+   ]},
+   {name:"Linux Difícil", qs:[
+    Q("O que é um inode?",["A estrutura que guarda os metadados do arquivo e os ponteiros para seus blocos de dados","O nome do arquivo dentro do disco","A senha do dono do arquivo","Uma tabela de vírus"],0,"Permissões, dono, tamanho e onde estão os dados. O nome fica na entrada do diretório, não no inode."),
+    Q("Qual recurso do Linux limita CPU e memória de grupos de processos?",["namespaces","cgroups","chroot","sysctl"],1,"Control groups; base do controle de recursos dos containers."),
+    Q("O que caracteriza o /proc?",["É um sistema de arquivos virtual gerado pelo kernel em memória","É uma pasta comum gravada no disco","É onde ficam os backups antigos","É um sistema de arquivos de rede"],0,"Arquivos como /proc/cpuinfo não existem no disco."),
+    Q("Os namespaces do Linux servem para:",["Isolar a visão de recursos (processos, rede, montagens) de um processo","Aumentar a memória disponível","Comprimir executáveis","Impedir login remoto"],0,"É o recurso em que containers como o Docker se apoiam."),
+    Q("Qual sinal o processo NÃO pode capturar nem ignorar?",["SIGTERM","SIGKILL","SIGHUP","SIGINT"],1,"O famoso kill -9."),
+    Q("Qual a diferença principal entre um hard link e uma cópia?",["O hard link aponta para o mesmo inode; a cópia cria outro inode com dados próprios","O hard link só funciona em FAT32","A cópia desaparece quando o original é apagado","Não há diferença prática"],0,"Duas entradas de diretório, um só inode."),
+    Q("Para que serve o journalctl?",["Consultar os logs do journal do systemd","Priorizar processos","Criar registros de código","Monitorar a temperatura da CPU"],0,"Logs centralizados do systemd."),
+    Q("O que faz o chroot?",["Muda o diretório raiz aparente de um processo","Reinicia o gerenciador de boot","Migra o sistema para outro disco","Bloqueia o usuário root"],0,"A raiz vista pelo processo passa a ser outra pasta."),
+    Q("Qual daemon atende conexões de acesso remoto via SSH?",["httpd","sshd","crond","rsyslogd"],1,"O d final vem de daemon."),
+    Q("Ao chamar fork() em um programa C:",["O filho recebe 0 do retorno, e o pai recebe o PID do filho","O pai recebe 0, e o filho recebe o PID do pai","Ambos recebem o mesmo PID","A chamada copia apenas threads, nunca o processo"],0,"É assim que pai e filho descobrem quem é quem.")
+   ]}
+  ],
+  jks:["Erro zero registrado; o /dev/null ficou pasmão.","Perfeito até para o fsck: nenhum bloco perdido.","Kernel compilado sem um warning sequer.","O Hardcore aceitou seu desafio. Sem dicas, claro.","Saída de sucesso redirecionada para o stdout.","Você virou root do próprio aprendizado."],
+  hcj:["Você realmente achou que o Hardcore teria dicas?","A dica foi enviada para /dev/null.","man hardcore: página inexistente.","Tente echo $DICA: variável não definida."]
+ },
+ windows:{
+  name:"Quiz Windows", quote:"Do desktop ao kernel NT.",
+  levels:[
+   {name:"Windows Iniciante", qs:[
+    Q("Qual dessas extensões indica um arquivo executável no Windows?",[".doc",".exe",".xls",".txt"],1,"É a extensão de executável padrão."),
+    Q("Qual ferramenta mostra os programas em execução e encerra um programa travado?",["Paint","Gerenciador de Tarefas","Bloco de Notas","Lixeira"],1,"Ctrl + Shift + Esc abre direto."),
+    Q("Para que serve o Windows Update?",["Instalar atualizações de segurança e correções do sistema","Trocar o papel de parede","Aumentar o brilho da tela","Criar atalhos na área de trabalho"],0,"Nome já entrega."),
+    Q("O atalho Windows + E abre:",["O Explorador de Arquivos","O Executar","O modo de segurança","A câmera"],0,"O E vem de Explorer."),
+    Q("Para onde vão os arquivos excluídos por padrão?",["Para a Lixeira","Direto para a nuvem","Apagados sem retorno","Para a memória RAM"],0,"De lá é possível restaurá-los."),
+    Q("O Menu Iniciar é:",["O menu principal com aplicativos, busca e desligar","Um jogo embutido do Windows","Uma pasta temporária oculta","O gerenciador de drivers"],0,"Fica na Barra de Tarefas."),
+    Q("Qual sistema de arquivos é o padrão do Windows moderno?",["FAT32","ext4","NTFS","APFS"],2,"New Technology File System."),
+    Q("O atalho Windows + L faz o quê?",["Bloqueia o computador","Minimiza todas as janelas","Abre a Lixeira","Muda o idioma do teclado"],0,"O L vem de Lock."),
+    Q("Qual navegador é desenvolvido pela Microsoft?",["Chrome","Edge","Safari","Firefox"],1,"Sucessor do Internet Explorer."),
+    Q("Para desinstalar um programa, o caminho padrão é:",["Configurações, área Aplicativos","Apagar o ícone da Área de Trabalho","Editar o registro manualmente","Instalar outra versão por cima"],0,"Apagar o ícone não desinstala.")
+   ]},
+   {name:"Windows Intermediário", qs:[
+    Q("Qual cmdlet do PowerShell lista os processos em execução?",["Get-Process","New-Item","Copy-Item","Start-Service"],0,"Padrão Verbo-Substantivo."),
+    Q("O que é um serviço do Windows?",["Um programa em segundo plano, normalmente iniciado pelo sistema","Um tipo de vírus persistente","Uma janela do navegador","Um comando de rede"],0,"É gerenciado pelo Gerenciador de Controle de Serviços."),
+    Q("Qual cmdlet lista arquivos e pastas no PowerShell?",["Get-Files","Get-ChildItem","Show-Tree","List-Dir"],1,"Equivale ao dir do cmd."),
+    Q("Para que serve o Visualizador de Eventos?",["Consultar logs do sistema e de aplicativos","Ver fotos e vídeos","Monitorar o brilho da tela","Editar o registro"],0,"Lá ficam os eventos de erro e aviso."),
+    Q("No Registro do Windows, a chave HKEY_LOCAL_MACHINE guarda configurações de:",["Todo o computador, válidas para todos os usuários","Apenas o usuário atual","Apenas aplicativos de jogos","Apenas o OneDrive"],0,"HKLM é computador; HKCU é usuário."),
+    Q("O que faz o comando sfc /scannow?",["Verifica arquivos de sistema corrompidos e os restaura","Formata o disco C","Instala todos os drivers","Acelera o processador"],0,"System File Checker."),
+    Q("Para que serve o UAC, o Controle de Conta de Usuário?",["Pedir confirmação e elevação para ações administrativas","Fazer backup automático","Unificar contas de email","Reiniciar em modo seguro"],0,"É o escudo que aparece antes de mudanças críticas."),
+    Q("O chkdsk serve para:",["Verificar e corrigir erros no sistema de arquivos e no disco","Checar a memória RAM","Checar a bateria","Verificar assinaturas digitais"],0,"Check Disk."),
+    Q("O Gerenciador de Dispositivos é usado para gerenciar:",["Drivers de hardware","Contas de usuário","Sistemas de arquivos","Grupos de rede"],0,"Placas, USB, áudio e afins."),
+    Q("O cmdlet Get-Service mostra:",["A lista de serviços e seus estados, como Running ou Stopped","O uso de rede por aplicativo","A lista de impressoras","O nível da bateria"],0,"O nome entrega.")
+   ]},
+   {name:"Windows Difícil", qs:[
+    Q("No Windows, o que o svchost.exe faz?",["Hospeda serviços do Windows que rodam dentro de DLLs","Reduz o consumo de memória do Explorer","Gerencia os drivers de vídeo","Serve de emulador para jogos"],0,"Cada instância agrupa um ou mais serviços."),
+    Q("O que é o explorer.exe?",["O shell do Windows: área de trabalho, Barra de Tarefas e janelas de pastas","O motor de renderização do Edge","O gerenciador de jogos","O antivírus do sistema"],0,"Se ele morre, a barra de tarefas some."),
+    Q("No NTFS, a estrutura que cataloga todos os arquivos e pastas do volume é:",["A MFT, o Master File Table","A tabela FAT","O setor de boot","O índice do Explorer"],0,"Pense em Tabela; ela cobre o volume inteiro."),
+    Q("Para que serve a camada WOW64?",["Executar aplicativos de 32 bits em um Windows de 64 bits","Descartar até 64 bytes de cache","Converter FAT em NTFS","Emular jogos de MS-DOS"],0,"Windows-on-Windows 64-bit."),
+    Q("O arquivo pagefile.sys é:",["O arquivo de paginação: memória virtual em disco","Um backup do conteúdo do disco","Um driver de áudio","O histórico do navegador"],0,"É onde o sistema despeja páginas de memória."),
+    Q("No Registro do Windows, o que é um hive?",["Um grupo de chaves e valores armazenado em arquivo, como SYSTEM e SAM","Uma operação de vírus","Uma imagem de disco inteira","Um log temporário"],0,"HKLM\\SYSTEM é um hive clássico."),
+    Q("Código de driver roda com privilégio máximo, com acesso direto ao hardware. Em qual modo?",["Kernel mode","User mode","Sandbox","Tablet mode"],0,"Por isso um driver malfeito derruba o sistema inteiro."),
+    Q("O Armazenamento BCD, o Boot Configuration Data, é usado por:",["O Windows Boot Manager, para escolher e carregar o sistema","O Gerenciador de Tarefas","O Defender, para colocar arquivos em quarentena","O Edge, para armazenar cache"],0,"É o sucessor do antigo boot.ini."),
+    Q("Qual arquivo é a imagem do kernel do Windows NT?",["ntoskrnl.exe","explorer.exe","svchost.exe","regedit.exe"],0,"NT OS keRNeL."),
+    Q("Durante a inicialização, qual componente carrega o kernel e os drivers de boot?",["winload.exe","msconfig.exe","taskhostw.exe","bootrec.exe"],0,"É chamado pelo Windows Boot Manager, que lê o BCD.")
+   ]}
+  ],
+  jks:["Nota máxima e nem pediu pra reiniciar agora.","Defragmentador achou zero fragmentos.","O Defender detectou: zero ameaças, uma lenda.","O UAC aprovou sem fazer perguntas.","Seu trabalho está salvo, disse o Windows.","Você manja tanto de kernel NT que o Registry pediu autógrafo."],
+  hcj:["Você realmente achou que o Hardcore teria dicas?","A dica está sendo instalada pelo Windows Update. Fique em 97%.","A dica foi movida para a Lixeira e não tem Restaurar.","Erro 0xDICA: recurso indisponível no modo lendário."]
+ }
+};
+/* etiqueta de dificuldade do Hardcore: 0 Hiper Fácil … 4 Hiper Impossível (a última do nível Difícil) */
+for(const k of Object.keys(DATA)){
+  DATA[k].levels.forEach((lv,li)=> lv.qs.forEach((q,qi)=>{ q.d= li===0 ? (qi<7?0:1) : (li===2 && qi===9 ? 4 : 2+(li===1?0:1)); }));
+  console.assert(DATA[k].levels.every(l=> l.qs.length===LVLN), "nível com nº de questões errado ("+k+")");
+}
+
+/* ---------- estado persistente ---------- */
+const KEY="quiz-computacional-v1";
+function blank(){ return { lv:[null,null,null], hc:null }; }
+function load(){
+  try{ const raw=localStorage.getItem(KEY); if(raw){ const o=JSON.parse(raw);
+    return { linux:Object.assign(blank(),o.linux||{}), windows:Object.assign(blank(),o.windows||{}) }; } }catch(e){}
+  return { linux:blank(), windows:blank() };
+}
+let st=load();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+const passed=(k,i)=> Number(st[k].lv[i])>=PASS;
+const perfect=(k,i)=> Number(st[k].lv[i])===LVLN;
+const sysDone=k=> [0,1,2].every(i=> passed(k,i));
+const hcDone=k=> Number(st[k].hc)===HCN;
+
+function trophs(k){
+  const d=DATA[k], lv=["Iniciante","Intermediário","Difícil"];
+  return [
+    ...lv.map((nm,i)=> ({name:nm+" Sem Erros", got:perfect(k,i), req:"Termine o nível "+nm+" com "+LVLN+"/"+LVLN+".", desc:nm+", zero erros.", jk:d.jks[i]})),
+    {name:"Portões do Hardcore", got:sysDone(k), req:"Conclua os 3 níveis com pelo menos "+PASS+"/"+LVLN+" em cada.", desc:"Modo Hardcore desbloqueado.", jk:d.jks[3]},
+    {name:"Final Normal", got:sysDone(k), req:"Conclua os 3 níveis normais.", desc:"O modo normal inteiro, vencido.", jk:d.jks[4]},
+    {name:"Final Hardcore", got:hcDone(k), req:"Complete o Hardcore com "+HCN+"/"+HCN+".", desc:"O modo extremo, perfeito.", jk:d.jks[5]}
+  ];
+}
+const GENTRO=()=>[
+  {name:"Ponte dos Sistemas", got: sysDone("linux")&&sysDone("windows"), req:"Conclua os 3 níveis dos DOIS sistemas.", desc:"Modo Normal completo em Linux e Windows.", jk:"Do bash ao PowerShell: agora os dois shells respondem a você."},
+  {name:"Lenda Dual", got: hcDone("linux")&&hcDone("windows"), req:"Conquiste os troféus finais (Hardcore 30/30) nos DOIS sistemas.", desc:"Troféu final no Hardcore dos dois mundos.", jk:"Nem kernel, nem NT: essa façanha é só sua."}
+];
+
+/* ---------- Hardcores: 30 questões, 1ª Hiper Fácil, última Hiper Impossível, meio embaralhado ---------- */
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function buildHard(k){
+  const all=DATA[k].levels.flatMap(l=> l.qs);
+  const first=all.find(q=> q.d===0), last=all.find(q=> q.d===4);
+  const pool=shuffle(all.filter(q=> q!==first && q!==last));
+  return [first, ...pool, last];
+}
+console.assert(buildHard("linux").length===HCN && buildHard("linux")[0].d===0 && buildHard("windows")[29].d===4, "hardcore malformado");
+
+/* ---------- fundos crossfade ---------- */
+function nprt(){ return RM?0 : matchMedia("(pointer: coarse)").matches ? 3 : 6; }
+function setBg(){
+  const theme=CUR, root=$("#bgroot");
+  if(root.dataset.cur===theme) return;
+  const old=root.querySelector(".bg.on");
+  if(old){ /* congela cores do tema antigo antes de trocar tokens */
+    const cs=getComputedStyle(old);
+    if(!RM){
+      old.style.backgroundColor=cs.backgroundColor;
+      old.style.backgroundImage=cs.backgroundImage;
+    }
+    old.querySelectorAll(".prt").forEach(p=>{ const c=getComputedStyle(p);
+      p.style.backgroundColor=c.backgroundColor; p.style.backgroundImage=c.backgroundImage;
+      p.style.width=c.width; p.style.height=c.height; });
+  }
+  const b=document.createElement("div");
+  b.className="bg on"; b.dataset.th=theme;
+  let s=""; for(let i=0;i<nprt();i++) s+="<span class='prt' style='left:"+((i*13+6)%88+2)+"%;top:"+(8+i*11)+"%;animation-delay:-"+(i*3)+"s'></span>";
+  b.innerHTML=s;
+  root.appendChild(b);
+  document.documentElement.dataset.theme=theme;
+  if(old){ old.classList.remove("on"); setTimeout(()=> old.remove(), RM?80:900); }
+  root.dataset.cur=theme;
+}
+
+/* ---------- navegação + portão de tela cheia (desktop) ---------- */
+let run=null, CUR="home";
+const gateHTML=()=> '<div class="gate" id="gate"><div class="box card"><h2>Tela cheia necessária</h2><p>No desktop, o quiz exige tela cheia; sem ela, o avanço fica bloqueado.</p><button type="button" class="btn big" id="fsGo">Ativar tela cheia</button></div></div>';
+let pendingFull=null;
+function ensureFull(next){
+  if(!isDesk || document.fullscreenElement) return next();
+  pendingFull=next;
+  if(!$("#gate")){
+    document.body.insertAdjacentHTML("beforeend", gateHTML());
+    $("#fsGo").addEventListener("click", async ()=>{
+      try{ await document.documentElement.requestFullscreen(); }
+      catch(err){ const b=$("#fsGo"); b.textContent="O navegador bloqueou; use F11 e tente de novo"; return; }
+    });
+  }
+}
+document.addEventListener("fullscreenchange", ()=>{
+  if(document.fullscreenElement){ const p=pendingFull; pendingFull=null; $("#gate")?.remove(); if(p) p(); }
+  else if(run){ ensureFull(()=>{}); } /* saiu no meio do quiz: portão volta */
+});
+async function nav(fn){
+  setBg();
+  const cur=app.firstElementChild;
+  if(cur){ cur.classList.add("bye"); await wait(200); }
+  app.innerHTML=fn(); app.scrollTop=0; window.scrollTo(0,0);
+  const h=app.querySelector("h1");
+  if(h){ h.setAttribute("tabindex","-1"); setTimeout(()=> h.focus({preventScroll:true}), RM?0:60); }
+  if(run) resizeFill();
+}
+function icuse(id,cls){ return '<svg class="'+(cls||"ic")+'" role="img" aria-hidden="true"><use href="#'+id+'"></use></svg>'; }
+function optRow(i,txt){ return '<li><button type="button" class="opt" data-i="'+i+'" aria-pressed="false"><span class="kbd" aria-hidden="true">'+"ABCD"[i]+'</span><span>'+esc(txt)+'</span></button></li>'; }
+
+/* ---------- telas ---------- */
+function vHome(){
+  return '<div class="screen"><header class="hub-head"><h1>Quiz <span class="grad">Computacional</span></h1><p>Dois sistemas, três atmosferas. Escolha seu campo de estudo e ganhe troféus de verdade.</p></header>'
+   +["linux","windows"].map(k=>{
+      const d=DATA[k], done=[0,1,2].filter(i=> passed(k,i)).length, tg=trophs(k).filter(t=> t.got).length;
+      const estado= done===3 ? "Hardcore desbloqueado" : (done===0 ? "Modo normal aguardando" : "Em progresso");
+      return '<div class="card sys-card"><h2>'+d.name+'</h2><blockquote>'+d.quote+'</blockquote>'
+       +'<div class="chips"><span><b>'+done+'</b> de 3 níveis concluídos</span><span><b>'+tg+'</b> de 6 troféus</span><span>'+estado+'</span></div>'
+       +'<button type="button" class="btn" data-go="sys" data-k="'+k+'">Entrar</button></div>';
+    }).join("")
+   +'<button type="button" class="btn ghost" data-go="tro">Sala de Troféus</button>'
+   +'<p class="foot">Progresso salvo neste navegador, em localStorage, por sistema.</p></div>';
+}
+
+function vSys(k){
+  const d=DATA[k], lv=["Iniciante","Intermediário","Difícil"];
+  return '<div class="screen"><div class="top"><button type="button" class="iconbtn" data-go="home" aria-label="Voltar ao hub">'+icuse("i-back")+'</button><h1>'+d.name+'</h1></div>'
+   +d.levels.map((l,i)=>{
+      const locked= i>0 && !passed(k,i-1), s=st[k].lv[i], gotp= s!=null && perfect(k,i);
+      return '<div class="card"><h2>'+l.name+(gotp?' <span class="grad">(sem erros)</span>':'')+'</h2>'
+       +'<div class="chips"><span>'+(s==null ? "nunca jogado" : "melhor <b>"+s+"/"+LVLN+"</b>")+'</span><span>'+(i===0 ? "aberto" : "precisa de "+PASS+"/"+LVLN+" no nível anterior")+'</span></div>'
+       +(locked ? '<button type="button" class="btn" disabled>'+icuse("i-lock")+'Bloqueado</button>'
+                : '<button type="button" class="btn" data-go="lvl" data-k="'+k+'" data-i="'+i+'">Jogar</button>')+'</div>';
+    }).join("")
+   +'<div class="card"><h2>Hardcore</h2><p>'+HCN+' perguntas, dificuldades do Hiper Fácil ao Hiper Impossível, sem dicas de verdade. 30/30 garante o troféu final.</p>'
+   +'<div class="chips"><span>'+(st[k].hc==null ? "nunca jogado" : "melhor <b>"+st[k].hc+"/"+HCN+"</b>")+'</span><span>'+(sysDone(k) ? "desbloqueado" : "complete os 3 níveis com "+PASS+"/"+LVLN+" ou mais")+'</span></div>'
+   +(sysDone(k) ? '<button type="button" class="btn hard" data-go="hc" data-k="'+k+'">Entrar no Hardcore</button>'
+                : '<button type="button" class="btn hard" disabled>'+icuse("i-lock")+'Bloqueado</button>')+'</div>'
+   +'<div class="qrow"><button type="button" class="btn ghost" data-go="tro">Sala de Troféus</button><span class="sp"></span><button type="button" class="btn ghost mini" data-reset="'+k+'">Zerar progresso do sistema</button></div>'
+   +'<p class="foot">Zerar apaga somente o progresso de '+d.name+'. Confirmação exigida.</p></div>'; 
+}
+
+function buildQuiz(){
+  const k=run.k, total=run.pool.length, i=run.pos, q=run.pool[i];
+  const hard=run.kind==="hc";
+  const diffTxt= hard ? ["Hiper Fácil","Fácil","Médio","Difícil","Hiper Impossível"][q.d] : null;
+  return '<div class="top"><button type="button" class="iconbtn" data-go="back" aria-label="Sair do quiz, voltar">'+icuse("i-back")+'</button><h1>'+(hard? "Hardcore "+DATA[k].name : DATA[k].levels[run.i].name)+'</h1></div>'
+   +'<div class="meter"><div class="meta"><span id="qcount"></span><span id="qscore"></span></div><div class="track"><div class="fill" id="fill"></div></div></div>'
+   +'<div class="qa card" id="qa"><p class="qt">'+esc(q.t)+'</p><ul class="opts">'+q.o.map((o,j)=> optRow(j,o)).join("")+'</ul>'
+   +'<p class="warn" id="warn"></p><p class="hint" id="hint"></p><p class="fb" id="fb"></p>'
+   +'<div class="qrow"><button type="button" class="btn ghost" id="hintBtn">Dica</button><span class="sp"></span><button type="button" class="btn" id="confBtn" disabled>Confirmar</button></div></div>';
+}
+function resizeFill(){ const f=$("#fill"); if(f){ f.style.transform="scaleX("+(run.pos/Math.max(run.pool.length,1))+")"; } }
+function setQMeta(){
+  const hard=run.kind==="hc";
+  $("#qcount").textContent= "Pergunta "+(run.pos+1)+" de "+run.pool.length+(hard? " — "+["Hiper Fácil","Fácil","Médio","Difícil","Hiper Impossível"][run.pool[run.pos].d] : "");
+  $("#qscore").textContent= "acertos: "+run.score;
+}
+
+function startRun(kind,k,i){
+  ensureFull(()=>{
+    run={ kind,k, i:kind==="lvl"?i:-1, pool: buildHard(k), pos:0, score:0, sel:null, locked:false, hinted:false };
+    if(kind==="lvl") run.pool=DATA[k].levels[i].qs; /* ordem fixa nos níveis normais */
+    nav(buildQuiz).then(()=>{ wireQuiz(); setQMeta(); });
+  });
+}
+function wireQuiz(){
+  app.querySelector("#hintBtn").addEventListener("click", hint); 
+  app.querySelector("#confBtn").addEventListener("click", confirmA);
+  app.querySelectorAll(".opt").forEach(b=> b.addEventListener("click", ()=> pick(b)));
+}
+function pick(btn){
+  if(run.locked) return;
+  run.sel= Number(btn.dataset.i);
+  app.querySelectorAll(".opt").forEach(b=> { b.classList.toggle("sel", b===btn); b.setAttribute("aria-pressed", b===btn?"true":"false"); });
+  app.querySelector("#warn").textContent="Atenção: depois de confirmar, não será possível alterar esta resposta.";
+  const c=app.querySelector("#confBtn"); c.disabled=false; c.focus({preventScroll:true});
+}
+function hint(){
+  const h=app.querySelector("#hint"), d=DATA[run.k];
+  if(run.kind==="hc"){ h.textContent=d.hcj[Math.floor(Math.random()*d.hcj.length)]; }
+  else if(!run.hinted){ h.textContent="Dica: "+run.pool[run.pos].h; run.hinted=true; }
+}
+function confirmA(){
+  if(run.locked || run.sel==null) return; run.locked=true;
+  const q=run.pool[run.pos], opts=app.querySelectorAll(".opt");
+  opts.forEach((b,j)=>{ b.disabled=true;
+    if(j===q.a) b.classList.add("right");
+    else if(j===run.sel) b.classList.add("wrong");
+  });
+  app.querySelector("#hintBtn").disabled=true;
+  const fb=app.querySelector("#fb");
+  if(run.sel===q.a){ run.score++; fb.className="fb ok"; fb.textContent=run.kind==="hc"? "Correto. Conquistado na raça." : "Correto!"; }
+  else { fb.className="fb bad"; fb.textContent="Errado. Correto: "+q.o[q.a]; }
+  $("#qscore").textContent= "acertos: "+run.score;
+  const c=app.querySelector("#confBtn");
+  c.textContent= (run.pos+1>=run.pool.length)? "Ver resultado" : "Próxima";
+  c.removeEventListener("click", confirmA);
+  c.addEventListener("click", nextQ);
+  c.focus({preventScroll:true});
+}
+async function nextQ(){
+  run.pos++;
+  if(run.pos>=run.pool.length) return finishRun();
+  const qa=$("#qa");
+  qa.classList.add("out");
+  await wait(210);
+  qa.classList.remove("out");
+  qa.outerHTML= buildQA();
+  wireQA(); resizeFill(); setQMeta();
+}
+function buildQA(){
+  const q=run.pool[run.pos];
+  return '<div class="qa card" id="qa"><p class="qt">'+esc(q.t)+'</p><ul class="opts">'+q.o.map((o,j)=> optRow(j,o)).join("")+'</ul>'
+   +'<p class="warn" id="warn"></p><p class="hint" id="hint"></p><p class="fb" id="fb"></p>'
+   +'<div class="qrow"><button type="button" class="btn ghost" id="hintBtn">Dica</button><span class="sp"></span><button type="button" class="btn" id="confBtn" disabled>Confirmar</button></div></div>';
+}
+function wireQA(){
+  $("#hintBtn").addEventListener("click", hint);
+  $("#confBtn").addEventListener("click", confirmA);
+  app.querySelectorAll(".opt").forEach(b=> b.addEventListener("click", ()=> pick(b)));
+  run.sel=null; run.locked=false; run.hinted=false;
+}
+function leaveQuiz(){ const k=run.k; run=null; nav(()=> vSys(k)); }
+
+/* ---------- resultado ---------- */
+function flags(){ /* snapshot da lista trofeus pré/pós-update */
+  const f={};
+  for(const k of ["linux","windows"]){ trophs(k).forEach((t,i)=> f[k+i]=t.got); }
+  GENTRO().forEach((t,i)=> f["g"+i]=t.got);
+  return f;
+}
+function newTro(before){
+  const out=[];
+  for(const k of ["linux","windows"]){ trophs(k).forEach((t,i)=> { if(t.got && !before[k+i]) out.push(t); }); }
+  GENTRO().forEach((t,i)=> { if(t.got && !before["g"+i]) out.push(t); });
+  return out;
+}
+function finishRun(){
+  const k=run.k, kind=run.kind, sc=run.score;
+  const before=flags();
+  if(kind==="lvl") st[k].lv[run.i]= Math.max(Number(st[k].lv[run.i]||0), sc);
+  else st[k].hc= Math.max(Number(st[k].hc||0), sc);
+  save();
+  const nt=newTro(before);
+  const view={ k, kind, i:run.i, sc, nt, total:run.pool.length };
+  run=null;
+  showResult(view);
+}
+function showResult(v){
+  const ok= v.sc>= (v.kind==="lvl"? PASS : HCN);
+  const k=v.k, d=DATA[k];
+  const msg= v.kind==="hc"
+    ? (ok? "Modo extremo dominado: "+HCN+"/"+HCN+"." : "Sem as "+HCN+" acertos não há troféu final. Tente de novo.")
+    : (ok? (v.sc===LVLN? "Sem nenhum erro!" : "Aprovado: próximo nível aberto.") : "Aprovado é "+PASS+"/"+LVLN+" ou mais — treine e volte.");
+  let acts='<button type="button" class="btn" data-again="1">Repetir</button>';
+  if(v.kind==="lvl" && ok && v.i<2) acts+='<button type="button" class="btn" data-go="lvl" data-k="'+k+'" data-i="'+(v.i+1)+'">Nível seguinte</button>';
+  if(v.kind==="lvl" && ok && v.i===2) acts+='<button type="button" class="btn hard" data-go="hc" data-k="'+k+'">Hardcore</button>';
+  acts+='<button type="button" class="btn ghost" data-go="sys2" data-k="'+k+'">Níveis</button><button type="button" class="btn ghost" data-go="tro">Sala de Troféus</button>';
+  nav(()=> '<div class="screen"><h1>'+esc(d.name)+'</h1><p class="bigscore">'+v.sc+' / '+v.total+'</p><p>'+msg+'</p>'
+    + (v.nt.length? '<h2 class="sec-h">Troféus agora desbloqueados</h2>'+v.nt.map((t,ni)=> '<div class="tcard got"><svg class="cup ic" role="img" aria-hidden="true"><use href="#i-cup"></use></svg><div><h3>'+esc(t.name)+'</h3><p style="margin:0;font-size:.85rem">'+esc(t.jk)+'</p></div></div>').join("") : "")
+    +'<div class="qrow" style="margin-top:1.2rem">'+acts+'</div></div>').then(()=>{ lastRes=v; });
+}
+let lastRes=null;
+
+/* ---------- Sala de Troféus ---------- */
+const SECRETS={
+  linux: "A Sala Secreta do Terminal: ls -a revelou o diretório oculto. O /dev/null guardava um aplauso pra você, que sobreviveu ao modo sem dicas.",
+  windows: "A Sala Secreta Aero: atrás do vidro e das bolhas, um log anônimo registra só uma linha: usuário promovido a lenda do kernel NT."
+};
+function vTro(){
+  const secs=[["Troféus Linux", trophs("linux")],["Troféus Windows", trophs("windows")],["Troféus Gerais", GENTRO()]];
+  const finalCards=["linux","windows"].map(k=>{
+    const th=trophs(k)[5];
+    return '<div class="giant" data-lit><svg class="cup ic" role="img" aria-hidden="true"><use href="#i-cup"></use></svg>'
+     +'<h2>'+esc(DATA[k].name.split(" ")[1])+' — Troféu Final</h2><p class="grad">'+(th.got? esc(th.jk) : esc(th.req))+'</p></div>';
+  }).join("");
+  const secret= ["linux","windows"].filter(hcDone);
+  return '<div class="screen"><h1>Sala de Troféus</h1><p>Troféus de nível exigem perfeição; os outros, obstinação.</p>'
+   + secs.map(([h,list])=> '<h2 class="sec-h">'+h+'</h2>'+ '<div class="tgrid">'
+     + list.map(t=> '<div class="tcard '+(t.got?"got":"locked")+'">'
+        + (t.got? '<svg class="cup ic" role="img" aria-hidden="true"><use href="#i-cup"></use></svg>'
+               : '<svg class="lockmark ic" role="img" aria-hidden="true"><use href="#i-lock"></use></svg>')
+        + '<div><h3>'+esc(t.name)+'</h3><p>'+esc(t.got? t.desc+" — "+t.jk : t.req)+'</p></div></div>' ).join("")
+     + '</div>').join("")
+   + '<h2 class="sec-h">Troféus Finais</h2>' + finalCards
+   + (secret.length? '<div class="giant lit" style="margin-top:1rem"><h2>Sala Secreta</h2>'+secret.map(k=> '<p style="margin-bottom:.4rem">'+esc(SECRETS[k])+'</p>').join("")+'</div>' : '')
+   + '<button type="button" class="btn ghost" style="margin-top:1.4rem" data-go="home">Voltar ao hub</button></div>';
+}
+function wireTro(){
+  const io= new IntersectionObserver(es=> es.forEach(e=> { if(e.isIntersecting) e.target.classList.add("lit"); }), {threshold:.25});
+  app.querySelectorAll("[data-lit]").forEach(el=> io.observe(el));
+}
+
+/* ---------- fullscreen gate ---------- */
+/* ---------- eventos globais de clique ---------- */
+document.addEventListener("click", e=>{
+  const b=e.target.closest("button"); if(!b || b.disabled) return;
+  if(b.dataset.reset!==undefined){ /* zerar com confirmação explícita */
+    const k=b.dataset.reset;
+    if(confirm(DATA[k].name+": apagar TODO o progresso (níveis, pontuações e troféus)? A ação não volta.")){
+      st[k]=blank(); save(); CUR=k; nav(()=> vSys(k)); }
+    return;
+  }
+  if(b.dataset.go){
+    const g=b.dataset.go, k=b.dataset.k;
+    if(g==="home"){ CUR="home"; run=null; nav(vHome); }
+    else if(g==="sys"||g==="sys2"){ CUR=k; run=null; nav(()=> vSys(k)); }
+    else if(g==="lvl"){ CUR=k; startRun("lvl", k, Number(b.dataset.i)); }
+    else if(g==="hc"){ CUR=k; startRun("hc", k); }
+    else if(g==="tro"){ run=null; nav(vTro).then(wireTro); }
+    else if(g==="back"){ leaveQuiz(); }
+    return;
+  }
+  if(b.dataset.again!==undefined){
+    const v=lastRes;
+    if(v){ CUR=v.k; startRun(v.kind, v.k, v.i); }
+    return;
+  }
+});
+
+/* low-power: menos blur, menos partículas */
+if(navigator.hardwareConcurrency<=4 || (matchMedia("(pointer: coarse)").matches && innerWidth<520)) document.documentElement.classList.add("low");
+
+nav(()=> vHome());
+</script>
+</body>
+</html>
