@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#12071f">
+<meta name="description" content="Quiz de Linux e Windows com três níveis, troféus e um modo hardcore, direto no navegador.">
+<title>Quizzes, projetos web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap">
+<style>
+/* Hallmark · stamp: projetos-web index · shape: Index-First · genre: playful · theme: quiz home system (violet, Space Grotesk) · posture: Committed · hero: banner · nav: wordmark and one outward link · footer: one-line colophon · job: abrir o quiz · type: Space Grotesk 400/500/700 */
+/* critique: pre-emit P4 H5 E5 S3 R5 V4 · weakest S, a one-entry index turns generic; led with Linux/Windows and Hiper Impossível, and set the real quiz screen beside the door */
+/* Hallmark · dismissed 77 · an index with one published quiz is a landing strip; a fifth section would be invented filler */
+
+:root{
+  --maxw: 1240px;
+  --gut: clamp(1.25rem, 5vw, 4rem);
+  --nav-h: 72px;
+  --rad: 12px;
+
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+
+  --text-display: clamp(4.25rem, 9vw, 7.5rem);
+  --text-row: clamp(2rem, 4vw, 3.25rem);
+  --text-lead: clamp(1.05rem, 1.4vw, 1.25rem);
+  --text-md: 1rem;
+  --text-sm: .875rem;
+
+  --font: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --paper: #12071f;
+  --paper-2: #1a0d2b;
+  --paper-3: #221032;
+  --ink: #f0eaff;
+  --muted: #b4a4d8;
+  --rule: #332244;
+  --acc: #a78bfa;
+  --acc-ink: #170b28;
+  --sel: #3b2460;
+  --ease: cubic-bezier(.2,.7,.3,1);
+}
+
+*{ box-sizing: border-box; }
+html{
+  overflow-x: clip;
+  scrollbar-color: var(--rule) var(--paper);
+}
+body{
+  overflow-x: clip;
+  margin: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--text-md);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+main{ flex: 1; }
+::selection{ background: var(--sel); color: var(--ink); }
+a{ color: inherit; }
+a:focus-visible{
+  outline: 2px solid var(--acc);
+  outline-offset: var(--space-2xs);
+}
+h1,h2{ margin: 0; line-height: 1.05; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+
+.wrap{
+  width: min(var(--maxw), calc(100% - var(--gut) * 2));
+  margin-inline: auto;
+}
+
+/* topo */
+.top{ padding-top: env(safe-area-inset-top); }
+.top-in{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  min-height: var(--nav-h);
+}
+.mark{
+  font-weight: 700;
+  font-size: var(--text-md);
+  letter-spacing: -.01em;
+  text-decoration: none;
+}
+.mark:hover{ color: var(--acc); }
+.gh{
+  font-size: var(--text-sm);
+  color: var(--muted);
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: .35em;
+}
+.gh:hover{ color: var(--ink); text-decoration-color: var(--acc); }
+
+/* abertura */
+.intro{
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--space-lg);
+  align-items: end;
+  padding-block: var(--space-xl) calc(var(--space-2xl) + var(--space-sm));
+}
+.intro h1{
+  grid-column: 1 / 9;
+  font-size: var(--text-display);
+  font-weight: 700;
+  letter-spacing: -.045em;
+  line-height: .92;
+}
+.lede{
+  grid-column: 9 / 13;
+  max-width: 30ch;
+  margin: 0 0 var(--space-xs);
+  color: var(--muted);
+  font-size: var(--text-lead);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+/* índice */
+.index{ border-block: 1px solid var(--rule); }
+.index ul{ list-style: none; margin: 0; padding: 0; }
+.row{
+  display: block;
+  text-decoration: none;
+  color: var(--ink);
+  background: transparent;
+  transition: background-color .18s var(--ease);
+}
+.row-in{
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) 26rem;
+  column-gap: var(--space-xl);
+  align-items: stretch;
+  padding-block: var(--space-2xl);
+}
+.num{
+  align-self: start;
+  margin-top: var(--space-xs);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.body{
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.body h2{
+  font-size: var(--text-row);
+  font-weight: 700;
+  letter-spacing: -.025em;
+  margin-bottom: var(--space-xs);
+}
+.desc{
+  display: block;
+  max-width: 46ch;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.cta-row{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-lg);
+  margin-top: auto;
+  padding-top: var(--space-lg);
+}
+.meta{ color: var(--muted); font-size: var(--text-sm); }
+.go{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding-inline: var(--space-lg);
+  border-radius: var(--rad);
+  background: var(--acc);
+  color: var(--acc-ink);
+  font-weight: 500;
+}
+.thumb{ display: block; align-self: start; }
+.thumb img{
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  border-radius: var(--rad);
+  background: var(--paper-2);
+}
+
+@media (hover: hover){
+  .row:hover{ background: var(--paper-2); }
+}
+.row:focus-visible{
+  outline-offset: calc(-1 * var(--space-2xs));
+  background: var(--paper-2);
+}
+.row:active{ background: var(--paper-3); }
+.mark:active,.gh:active{ color: var(--acc); }
+
+/* rodapé */
+.foot{ padding-block: calc(var(--space-2xl) + var(--space-sm)) var(--space-2xl); }
+.foot-in{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md) var(--space-lg);
+}
+.foot p{
+  max-width: 60ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 68rem){
+  .intro{
+    grid-template-columns: 1fr;
+    row-gap: var(--space-lg);
+    padding-block: var(--space-xl) calc(var(--space-2xl) + var(--space-sm));
+  }
+  .intro h1{ grid-column: 1; font-size: clamp(3.75rem, 16vw, 6rem); }
+  .lede{ grid-column: 1; max-width: 42ch; margin: 0; }
+  .row-in{
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    column-gap: var(--space-lg);
+    row-gap: var(--space-lg);
+    padding-block: var(--space-xl);
+  }
+  .thumb{ grid-column: 2; max-width: 26rem; }
+}
+@media (max-width: 26rem){
+  .row-in{ padding-block: var(--space-lg); }
+}
+@media (prefers-reduced-motion: reduce){
+  .row{ transition: none; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="mark" href="index.html" aria-label="projetos web, página inicial">projetos web</a>
+  </div>
+</header>
+
+<main>
+  <section class="wrap intro" aria-labelledby="page-title">
+    <h1 id="page-title">Quizzes</h1>
+    <p class="lede">Linux e Windows, três níveis cada, troféus para quem não erra.</p>
+  </section>
+
+  <section class="index" aria-label="Quizzes publicados">
+    <ul>
+      <li>
+        <a class="row" href="quiz-computacional/index.html">
+          <span class="wrap row-in">
+            <span class="num" aria-hidden="true">01</span>
+            <span class="body">
+              <h2>Quiz Computacional</h2>
+              <span class="desc">Do shell do Linux ao kernel NT, terminando no Hiper Impossível.</span>
+              <span class="cta-row">
+                <span class="meta">60 perguntas</span>
+                <span class="go">Jogar</span>
+              </span>
+            </span>
+            <span class="thumb">
+              <img src="assets/quiz-computacional.png" width="860" height="660" alt="" decoding="async">
+            </span>
+          </span>
+        </a>
+      </li>
+    </ul>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p>O progresso fica salvo neste navegador, separado por sistema.</p>
+    <a class="gh" href="https://github.com/V0LtagE1z/projetos-web" target="_blank" rel="noopener" aria-label="Código no GitHub, abre em nova aba">Código no GitHub</a>
+  </div>
+</footer>
+</body>
+</html>
