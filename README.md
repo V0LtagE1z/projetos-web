@@ -1,6 +1,6 @@
 # Projetos Web
 
-HTMLs autocontidos: abrem direto no navegador, sem servidor e sem build.
+Sites HTMLs abrem direto no navegador pra jogar
 
 Site: https://v0ltage1z.github.io/projetos-web/
 
@@ -8,10 +8,8 @@ Site: https://v0ltage1z.github.io/projetos-web/
 
 | Projeto | Descrição | Jogar |
 | --- | --- | --- |
-| [Quiz Computacional](quiz-computacional/index.html) | Quiz de Linux e Windows com níveis, troféus e modo hardcore | [link](https://v0ltage1z.github.io/projetos-web/quiz-computacional/) |
+| [Quiz Computacional](quiz-computacional/index.html) | Quiz de Linux e Windows | [link](https://v0ltage1z.github.io/projetos-web/quiz-computacional/) |
 
 ## Publicação
 
-GitHub Pages, branch `main`, raiz do repositório.
-
-Para adicionar um projeto novo, crie uma pasta com o `index.html` e uma linha na tabela acima.
+GitHub Pages
